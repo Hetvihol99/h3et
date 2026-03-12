@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Personal Chatbot</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f2f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    #chat-container {
+      width: 380px;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      height: 560px;
+    }
+
+    #chat-header {
+      background: #4f46e5;
+      color: white;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    #chat-header .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #818cf8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    #chat-header .info h3 { font-size: 16px; }
+    #chat-header .info span { font-size: 12px; opacity: 0.8; }
+
+    #chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .message {
+      max-width: 75%;
+      padding: 10px 14px;
+      border-radius: 18px;
+      font-size: 14px;
+      line-height: 1.5;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .bot-msg {
+      background: #f1f5f9;
+      color: #1e293b;
+      border-bottom-left-radius: 4px;
+      align-self: flex-start;
+    }
+
+    .user-msg {
+      background: #4f46e5;
+      color: white;
+      border-bottom-right-radius: 4px;
+      align-self: flex-end;
+    }
+
+    #typing-indicator {
+      display: none;
+      align-self: flex-start;
+      background: #f1f5f9;
+      padding: 10px 16px;
+      border-radius: 18px;
+      border-bottom-left-radius: 4px;
+    }
+
+    #typing-indicator span {
+      display: inline-block;
+      width: 7px; height: 7px;
+      background: #94a3b8;
+      border-radius: 50%;
+      margin: 0 2px;
+      animation: bounce 1.2s infinite;
+    }
+
+    #typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+    #typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: translateY(0); }
+      40%           { transform: translateY(-6px); }
+    }
+
+    #chat-input-area {
+      display: flex;
+      padding: 12px 16px;
+      border-top: 1px solid #e2e8f0;
+      gap: 8px;
+    }
+
+    #user-input {
+      flex: 1;
+      border: 1px solid #e2e8f0;
+      border-radius: 24px;
+      padding: 10px 16px;
+      font-size: 14px;
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    #user-input:focus { border-color: #4f46e5; }
+
+    #send-btn {
+      background: #4f46e5;
+      border: none;
+      border-radius: 50%;
+      width: 42px;
+      height: 42px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    #send-btn:hover { background: #4338ca; }
+
+    #send-btn svg { width: 18px; height: 18px; fill: white; }
+
+    .suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .suggestion-chip {
+      background: #ede9fe;
+      color: #4f46e5;
+      border: none;
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .suggestion-chip:hover { background: #ddd6fe; }
+  </style>
+</head>
+<body>
+
+<div id="chat-container">
+  <div id="chat-header">
+    <div class="avatar">👤</div>
+    <div class="info">
+      <h3 id="bot-name">Your Name</h3>
+      <span>Ask me anything!</span>
+    </div>
+  </div>
+
+  <div id="chat-messages">
+    <div id="typing-indicator">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+
+  <div id="chat-input-area">
+    <input type="text" id="user-input" placeholder="Type a message..." />
+    <button id="send-btn">
+      <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+
+  const botData = {
+    name: "hetuuuuuuuu",         
+    role: "learner ,creater also explorere",
+    location: "ahemdabad,gujrat",
+    email: "hetvihol8576@gmail.com",
+    skills: ["JavaScript", "React", "Node.js", "Python", "MongoDB","talwind css","html","right now learning my sql and linux"],
+    experience: "not much only ahhahhahahhahahhahahhah",
+    education: "B-tech in computer science with the specialization in ai ml at a adani uni",
+    hobbies: ["coding", "reading", "gaming", "travelling"],
+    available: "yeahh if you need any help of me am alwwasy available",
+    portfolio: "(https://viholhet.vercel.app/)",
+    github: "(https://github.com/Hetvihol99)",
+    linkedin: "(https://www.linkedin.com/in/het-vihol-28401a379/)",
+  };
+  
+
+  document.getElementById("bot-name").textContent = botData.name;
+
+  const responses = [
+    {
+      keys: ["name", "who are you", "yourself", "introduce"],
+      reply: () => `Hi! I'm ${botData.name}, a ${botData.role} based in ${botData.location}. How can I help you? 😊`
+    },
+    {
+      keys: ["skill", "tech", "know", "work with", "stack"],
+      reply: () => `I work with: ${botData.skills.join(", ")}. Always learning new things too! 🚀`
+    },
+    {
+      keys: ["experience", "years", "how long"],
+      reply: () => `I have ${botData.experience} of professional experience as a ${botData.role}.`
+    },
+    {
+      keys: ["education", "study", "college", "university", "degree"],
+      reply: () => `I studied at ${botData.education}. 🎓`
+    },
+    {
+      keys: ["hobby", "hobbies", "free time", "interest", "like to do"],
+      reply: () => `When I'm not coding, I enjoy ${botData.hobbies.join(", ")}. 🎮`
+    },
+    {
+      keys: ["contact", "email", "reach", "message"],
+      reply: () => `You can reach me at 📧 ${botData.email}`
+    },
+    {
+      keys: ["available", "hire", "freelance", "open to work", "job"],
+      reply: () => botData.available
+        ? `Yes! I'm currently open to new opportunities. Feel free to reach out at ${botData.email} 🙌`
+        : `I'm not available for new projects right now, but feel free to connect on LinkedIn!`
+    },
+    {
+      keys: ["portfolio", "work", "projects", "what have you built"],
+      reply: () => `Check out my work at 🌐 ${botData.portfolio}`
+    },
+    {
+      keys: ["github"],
+      reply: () => `My GitHub: ${botData.github} 🐙`
+    },
+    {
+      keys: ["linkedin"],
+      reply: () => `Connect with me on LinkedIn: ${botData.linkedin} 💼`
+    },
+    {
+      keys: ["location", "where", "based", "live", "from"],
+      reply: () => `I'm based in ${botData.location} 📍`
+    },
+    {
+      keys: ["hello", "hi", "hey", "sup", "what's up"],
+      reply: () => `Hey there! 👋 I'm ${botData.name}'s chatbot. Ask me anything about ${botData.name}!`
+    },
+    {
+      keys: ["bye", "goodbye", "see you", "later"],
+      reply: () => `Goodbye! Feel free to come back anytime. 👋`
+    },
+    {
+      keys: ["thank", "thanks", "awesome", "great"],
+      reply: () => `You're welcome! 😊 Anything else you'd like to know?`
+    },
+  ];
+
+  const fallbacks = [
+    `Hmm, I'm not sure about that. Try asking about ${botData.name}'s skills, experience, or contact info!`,
+    `I didn't quite catch that. You can ask me about projects, education, or hobbies!`,
+    `That's a bit outside what I know. Try asking "what are your skills?" or "how to contact you?"`,
+  ];
+
+  function getReply(input) {
+    const lower = input.toLowerCase();
+    for (const item of responses) {
+      if (item.keys.some(k => lower.includes(k))) {
+        return item.reply();
+      }
+    }
+    return fallbacks[Math.floor(Math.random() * fallbacks.length)];
+  }
+
+  function addMessage(text, sender) {
+    const messages = document.getElementById("chat-messages");
+    const typing = document.getElementById("typing-indicator");
+    const div = document.createElement("div");
+    div.className = `message ${sender === "bot" ? "bot-msg" : "user-msg"}`;
+    div.textContent = text;
+    messages.insertBefore(div, typing);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  function showTyping() {
+    const indicator = document.getElementById("typing-indicator");
+    indicator.style.display = "flex";
+    document.getElementById("chat-messages").scrollTop = 9999;
+  }
+
+  function hideTyping() {
+    document.getElementById("typing-indicator").style.display = "none";
+  }
+
+  function botReply(userMsg) {
+    showTyping();
+    setTimeout(() => {
+      hideTyping();
+      addMessage(getReply(userMsg), "bot");
+    }, 800);
+  }
+
+  function handleSend() {
+    const input = document.getElementById("user-input");
+    const text = input.value.trim();
+    if (!text) return;
+    addMessage(text, "user");
+    input.value = "";
+    botReply(text);
+  }
+
+  document.getElementById("send-btn").addEventListener("click", handleSend);
+  document.getElementById("user-input").addEventListener("keydown", e => {
+    if (e.key === "Enter") handleSend();
+  });
+
+  
+  window.addEventListener("load", () => {
+    setTimeout(() => {
+      const messages = document.getElementById("chat-messages");
+      const typing = document.getElementById("typing-indicator");
+
+      const welcome = document.createElement("div");
+      welcome.className = "message bot-msg";
+      welcome.textContent = `Hi! 👋 I'm ${botData.name}'s assistant. Ask me anything about ${botData.name}!`;
+      messages.insertBefore(welcome, typing);
+
+      const chips = document.createElement("div");
+      chips.className = "suggestions";
+      const suggestions = ["Skills", "Experience", "Contact", "Hobbies", "Available for hire?"];
+      suggestions.forEach(s => {
+        const btn = document.createElement("button");
+        btn.className = "suggestion-chip";
+        btn.textContent = s;
+        btn.onclick = () => {
+          addMessage(s, "user");
+          botReply(s);
+        };
+        chips.appendChild(btn);
+      });
+      messages.insertBefore(chips, typing);
+    }, 400);
+  });
+
+
+
+  ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+  
+  
+</script>
+
+</body>
+</html>
